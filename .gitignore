@@ -1,0 +1,16 @@
+# Visual Studio folder
+.vs/
+
+# Build output folders (ignore everywhere)
+**/bin/
+**/obj/
+
+# Optional but recommended
+*.user
+*.suo
+*.log
+*.cache
+
+# OS junk
+.DS_Store
+Thumbs.db

@@ -1,0 +1,52 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "skAnubis.Agent", "skAnubis.Agent\skAnubis.Agent.csproj", "{EB5E1F16-1E01-496A-B772-41CACF0F3919}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "skAnubis.Collector", "skAnubis.Collector\skAnubis.Collector.csproj", "{447BAAC4-0009-4D29-B502-9C322F52FA37}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "skAnubis.Controller", "skAnubis.Controller\skAnubis.Controller.csproj", "{BAFFF8C2-5F2C-4125-9C1F-6F6498B2BE8D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "skAnubis.Shared", "skAnubis.Shared\skAnubis.Shared.csproj", "{273AA895-8F22-4FCE-AE9F-A9A68E8CB28A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "skAnubis.Core", "skAnubis.Core\skAnubis.Core.csproj", "{12402EC6-3F9E-426C-B191-30C18347BBC6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "skAnubis.Infrastructure", "skAnubis.Infrastructure\skAnubis.Infrastructure.csproj", "{51894DD7-4E5D-441A-BB63-95C9E93133B8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EB5E1F16-1E01-496A-B772-41CACF0F3919}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EB5E1F16-1E01-496A-B772-41CACF0F3919}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EB5E1F16-1E01-496A-B772-41CACF0F3919}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EB5E1F16-1E01-496A-B772-41CACF0F3919}.Release|Any CPU.Build.0 = Release|Any CPU
+		{447BAAC4-0009-4D29-B502-9C322F52FA37}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{447BAAC4-0009-4D29-B502-9C322F52FA37}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{447BAAC4-0009-4D29-B502-9C322F52FA37}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{447BAAC4-0009-4D29-B502-9C322F52FA37}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BAFFF8C2-5F2C-4125-9C1F-6F6498B2BE8D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BAFFF8C2-5F2C-4125-9C1F-6F6498B2BE8D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BAFFF8C2-5F2C-4125-9C1F-6F6498B2BE8D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BAFFF8C2-5F2C-4125-9C1F-6F6498B2BE8D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{273AA895-8F22-4FCE-AE9F-A9A68E8CB28A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{273AA895-8F22-4FCE-AE9F-A9A68E8CB28A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{273AA895-8F22-4FCE-AE9F-A9A68E8CB28A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{273AA895-8F22-4FCE-AE9F-A9A68E8CB28A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{12402EC6-3F9E-426C-B191-30C18347BBC6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{12402EC6-3F9E-426C-B191-30C18347BBC6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{12402EC6-3F9E-426C-B191-30C18347BBC6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{12402EC6-3F9E-426C-B191-30C18347BBC6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{51894DD7-4E5D-441A-BB63-95C9E93133B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{51894DD7-4E5D-441A-BB63-95C9E93133B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{51894DD7-4E5D-441A-BB63-95C9E93133B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{51894DD7-4E5D-441A-BB63-95C9E93133B8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

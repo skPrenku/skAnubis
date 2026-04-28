@@ -1,0 +1,6 @@
+@skAnubis.Collector_HostAddress = http://localhost:5113
+
+GET {{skAnubis.Collector_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
