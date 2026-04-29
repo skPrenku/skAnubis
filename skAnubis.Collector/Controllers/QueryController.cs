@@ -35,4 +35,16 @@ public class QueryController : ControllerBase
     {
         return Ok(query.GetDependencies(limit));
     }
+
+    [HttpGet("latest-metrics")]
+    public IActionResult LatestMetrics()
+    {
+        return Ok(query.GetLatestMetrics());
+    }
+
+    [HttpGet("latest-processes")]
+    public IActionResult LatestProcesses()
+    {
+        return Ok(query.GetLatestProcesses());
+    }
 }

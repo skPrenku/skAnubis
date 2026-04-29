@@ -6,6 +6,7 @@ namespace skAnubis.Collector.Storage;
 public class DatabaseService
 {
     private readonly string _connectionString = "Data Source=skAnubis.db";
+
     public string ConnectionString => _connectionString;
 
     public DatabaseService()
@@ -28,7 +29,10 @@ CREATE TABLE IF NOT EXISTS Metrics (
     ServerId TEXT,
     Timestamp TEXT,
     Cpu REAL,
-    Memory REAL
+    Memory REAL,
+    TotalMemoryGb REAL,
+    UsedMemoryGb REAL,
+    FreeMemoryGb REAL
 );
 
 CREATE TABLE IF NOT EXISTS Processes (
@@ -68,7 +72,6 @@ CREATE TABLE IF NOT EXISTS Relations (
     DependencyType TEXT,
     TargetServer TEXT
 );
-
 ";
 
         cmd.ExecuteNonQuery();
@@ -85,28 +88,70 @@ CREATE TABLE IF NOT EXISTS Relations (
         cmd.CommandText =
         @"
 INSERT INTO Metrics
-(ServerId, Timestamp, Cpu, Memory)
+(
+    ServerId,
+    Timestamp,
+    Cpu,
+    Memory,
+    TotalMemoryGb,
+    UsedMemoryGb,
+    FreeMemoryGb
+)
 VALUES
-($server, $timestamp, $cpu, $memory);
+(
+    $server,
+    $timestamp,
+    $cpu,
+    $memory,
+    $totalMemoryGb,
+    $usedMemoryGb,
+    $freeMemoryGb
+);
 
 SELECT last_insert_rowid();
 ";
 
         cmd.Parameters.AddWithValue("$server", metric.ServerId);
-        cmd.Parameters.AddWithValue("$timestamp", metric.Timestamp.ToString("O"));
+
+        cmd.Parameters.AddWithValue(
+            "$timestamp",
+            metric.Timestamp.ToString("O")
+        );
+
         cmd.Parameters.AddWithValue("$cpu", metric.Cpu);
+
         cmd.Parameters.AddWithValue("$memory", metric.Memory);
+
+        cmd.Parameters.AddWithValue(
+            "$totalMemoryGb",
+            metric.TotalMemoryGb
+        );
+
+        cmd.Parameters.AddWithValue(
+            "$usedMemoryGb",
+            metric.UsedMemoryGb
+        );
+
+        cmd.Parameters.AddWithValue(
+            "$freeMemoryGb",
+            metric.FreeMemoryGb
+        );
 
         var metricId = (long)cmd.ExecuteScalar()!;
 
         SaveProcesses(metricId, metric.Processes);
+
         SaveDependencies(metricId, metric.Dependencies);
+
         SaveRelations(metric.Relations);
 
         return metricId;
     }
 
-    private void SaveProcesses(long metricId, List<ProcessInfo> processes)
+    private void SaveProcesses(
+        long metricId,
+        List<ProcessInfo> processes
+    )
     {
         using var conn = new SqliteConnection(_connectionString);
 
@@ -119,23 +164,45 @@ SELECT last_insert_rowid();
             cmd.CommandText =
             @"
 INSERT INTO Processes
-(MetricId, Name, Pid, Cpu, MemoryMb, Status)
+(
+    MetricId,
+    Name,
+    Pid,
+    Cpu,
+    MemoryMb,
+    Status
+)
 VALUES
-($metricId, $name, $pid, $cpu, $memory, $status)
+(
+    $metricId,
+    $name,
+    $pid,
+    $cpu,
+    $memory,
+    $status
+)
 ";
 
             cmd.Parameters.AddWithValue("$metricId", metricId);
+
             cmd.Parameters.AddWithValue("$name", p.Name);
+
             cmd.Parameters.AddWithValue("$pid", p.Pid);
+
             cmd.Parameters.AddWithValue("$cpu", p.Cpu);
+
             cmd.Parameters.AddWithValue("$memory", p.MemoryMb);
+
             cmd.Parameters.AddWithValue("$status", p.Status);
 
             cmd.ExecuteNonQuery();
         }
     }
 
-    private void SaveDependencies(long metricId, List<DependencyMetric> dependencies)
+    private void SaveDependencies(
+        long metricId,
+        List<DependencyMetric> dependencies
+    )
     {
         using var conn = new SqliteConnection(_connectionString);
 
@@ -148,16 +215,38 @@ VALUES
             cmd.CommandText =
             @"
 INSERT INTO Dependencies
-(MetricId, Name, Type, LatencyMs, Success, Error)
+(
+    MetricId,
+    Name,
+    Type,
+    LatencyMs,
+    Success,
+    Error
+)
 VALUES
-($metricId, $name, $type, $latency, $success, $error)
+(
+    $metricId,
+    $name,
+    $type,
+    $latency,
+    $success,
+    $error
+)
 ";
 
             cmd.Parameters.AddWithValue("$metricId", metricId);
+
             cmd.Parameters.AddWithValue("$name", d.Name);
+
             cmd.Parameters.AddWithValue("$type", d.Type);
+
             cmd.Parameters.AddWithValue("$latency", d.LatencyMs);
-            cmd.Parameters.AddWithValue("$success", d.Success ? 1 : 0);
+
+            cmd.Parameters.AddWithValue(
+                "$success",
+                d.Success ? 1 : 0
+            );
+
             cmd.Parameters.AddWithValue("$error", d.Error);
 
             cmd.ExecuteNonQuery();
@@ -177,22 +266,43 @@ VALUES
             cmd.CommandText =
             @"
 INSERT INTO Incidents
-(ServerId, Timestamp, Type, Message, RootCause)
+(
+    ServerId,
+    Timestamp,
+    Type,
+    Message,
+    RootCause
+)
 VALUES
-($server, $timestamp, $type, $message, $rootCause)
+(
+    $server,
+    $timestamp,
+    $type,
+    $message,
+    $rootCause
+)
 ";
 
             cmd.Parameters.AddWithValue("$server", i.ServerId);
-            cmd.Parameters.AddWithValue("$timestamp", i.Timestamp.ToString("O"));
+
+            cmd.Parameters.AddWithValue(
+                "$timestamp",
+                i.Timestamp.ToString("O")
+            );
+
             cmd.Parameters.AddWithValue("$type", i.Type);
+
             cmd.Parameters.AddWithValue("$message", i.Message);
+
             cmd.Parameters.AddWithValue("$rootCause", i.RootCause);
 
             cmd.ExecuteNonQuery();
         }
     }
 
-    private void SaveRelations(List<DependencyRelation> relations)
+    private void SaveRelations(
+        List<DependencyRelation> relations
+    )
     {
         using var conn = new SqliteConnection(_connectionString);
 
@@ -205,19 +315,49 @@ VALUES
             cmd.CommandText =
             @"
 INSERT INTO Relations
-(SourceServer, SourceProcess, DependencyName, DependencyType, TargetServer)
+(
+    SourceServer,
+    SourceProcess,
+    DependencyName,
+    DependencyType,
+    TargetServer
+)
 VALUES
-($sourceServer, $sourceProcess, $dependencyName, $dependencyType, $targetServer)
+(
+    $sourceServer,
+    $sourceProcess,
+    $dependencyName,
+    $dependencyType,
+    $targetServer
+)
 ";
 
-            cmd.Parameters.AddWithValue("$sourceServer", r.SourceServer);
-            cmd.Parameters.AddWithValue("$sourceProcess", r.SourceProcess);
-            cmd.Parameters.AddWithValue("$dependencyName", r.DependencyName);
-            cmd.Parameters.AddWithValue("$dependencyType", r.DependencyType);
-            cmd.Parameters.AddWithValue("$targetServer", r.TargetServer);
+            cmd.Parameters.AddWithValue(
+                "$sourceServer",
+                r.SourceServer
+            );
+
+            cmd.Parameters.AddWithValue(
+                "$sourceProcess",
+                r.SourceProcess
+            );
+
+            cmd.Parameters.AddWithValue(
+                "$dependencyName",
+                r.DependencyName
+            );
+
+            cmd.Parameters.AddWithValue(
+                "$dependencyType",
+                r.DependencyType
+            );
+
+            cmd.Parameters.AddWithValue(
+                "$targetServer",
+                r.TargetServer
+            );
 
             cmd.ExecuteNonQuery();
         }
     }
-
 }

@@ -163,4 +163,104 @@ LIMIT $limit
 
         return result;
     }
+
+    public List<object> GetLatestMetrics()
+    {
+        var result = new List<object>();
+
+        using var conn = new SqliteConnection(_connectionString);
+
+        conn.Open();
+
+        var cmd = conn.CreateCommand();
+
+        cmd.CommandText =
+        @"
+SELECT m1.Id,
+       m1.ServerId,
+       m1.Timestamp,
+       m1.Cpu,
+       m1.Memory,
+       m1.TotalMemoryGb,
+       m1.UsedMemoryGb,
+       m1.FreeMemoryGb
+FROM Metrics m1
+INNER JOIN
+(
+    SELECT ServerId, MAX(Id) AS MaxId
+    FROM Metrics
+    GROUP BY ServerId
+) grouped
+ON m1.Id = grouped.MaxId
+ORDER BY m1.ServerId
+";
+
+        using var reader = cmd.ExecuteReader();
+
+        while (reader.Read())
+        {
+            result.Add(new
+            {
+                Id = reader.GetInt64(0),
+                ServerId = reader.GetString(1),
+                Timestamp = reader.GetString(2),
+                Cpu = reader.GetDouble(3),
+                Memory = reader.GetDouble(4),
+
+                TotalMemoryGb = reader.GetDouble(5),
+                UsedMemoryGb = reader.GetDouble(6),
+                FreeMemoryGb = reader.GetDouble(7)
+            });
+        }
+
+        return result;
+    }
+
+    public List<object> GetLatestProcesses()
+    {
+        var result = new List<object>();
+
+        using var conn = new SqliteConnection(_connectionString);
+
+        conn.Open();
+
+        var cmd = conn.CreateCommand();
+
+        cmd.CommandText =
+        @"
+SELECT p.Name,
+       p.Pid,
+       p.Cpu,
+       p.MemoryMb,
+       p.Status,
+       m.ServerId
+FROM Processes p
+INNER JOIN Metrics m
+ON p.MetricId = m.Id
+WHERE m.Id IN
+(
+    SELECT MAX(Id)
+    FROM Metrics
+    GROUP BY ServerId
+)
+ORDER BY m.ServerId, p.Cpu DESC
+";
+
+        using var reader = cmd.ExecuteReader();
+
+        while (reader.Read())
+        {
+            result.Add(new
+            {
+                Name = reader.GetString(0),
+                Pid = reader.GetInt32(1),
+                Cpu = reader.GetDouble(2),
+                MemoryMb = reader.GetInt64(3),
+                Status = reader.GetString(4),
+                ServerId = reader.GetString(5)
+            });
+        }
+
+        return result;
+    }
 }

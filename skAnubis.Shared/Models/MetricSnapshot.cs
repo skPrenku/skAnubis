@@ -13,6 +13,12 @@ public class MetricSnapshot
     public List<DependencyMetric> Dependencies { get; set; } = new();
 
     public List<DependencyRelation> Relations { get; set; } = new();
+
+    public double TotalMemoryGb { get; set; }
+
+    public double UsedMemoryGb { get; set; }
+
+    public double FreeMemoryGb { get; set; }
 }
 
 public class ProcessInfo

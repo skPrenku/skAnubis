@@ -1,6 +1,8 @@
 ﻿using System.Diagnostics;
 using System.Runtime.Versioning;
 using skAnubis.Shared.Models;
+using System.Management;
+
 
 namespace skAnubis.Agent.Services;
 
@@ -81,6 +83,50 @@ public class MetricCollector
             .OrderByDescending(p => p.Cpu)
             .Take(count)
             .ToList();
+    }
+
+    public double GetTotalMemoryGb()
+    {
+        using var searcher =
+            new ManagementObjectSearcher(
+                "SELECT TotalVisibleMemorySize FROM Win32_OperatingSystem"
+            );
+
+        foreach (var obj in searcher.Get())
+        {
+            var totalKb =
+                Convert.ToDouble(obj["TotalVisibleMemorySize"]);
+
+            return Math.Round(totalKb / 1024 / 1024, 2);
+        }
+
+        return 0;
+    }
+
+    public double GetAvailableMemoryGb()
+    {
+        using var searcher =
+            new ManagementObjectSearcher(
+                "SELECT FreePhysicalMemory FROM Win32_OperatingSystem"
+            );
+
+        foreach (var obj in searcher.Get())
+        {
+            var freeKb =
+                Convert.ToDouble(obj["FreePhysicalMemory"]);
+
+            return Math.Round(freeKb / 1024 / 1024, 2);
+        }
+
+        return 0;
+    }
+
+    public double GetUsedMemoryGb()
+    {
+        return Math.Round(
+            GetTotalMemoryGb() - GetAvailableMemoryGb(),
+            2
+        );
     }
 
     private double CalculateProcessCpu(Process process)

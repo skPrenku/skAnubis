@@ -21,7 +21,10 @@ while (true)
         Timestamp = DateTime.UtcNow,
         Cpu = collector.GetCpuUsage(),
         Memory = collector.GetMemoryUsage(),
-        Processes = collector.GetTopProcesses(5)
+        Processes = collector.GetTopProcesses(5),
+        TotalMemoryGb = collector.GetTotalMemoryGb(),
+        UsedMemoryGb = collector.GetUsedMemoryGb(),
+        FreeMemoryGb = collector.GetAvailableMemoryGb()
     };
 
     //  NEW PART (dependencies)

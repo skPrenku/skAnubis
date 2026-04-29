@@ -8,6 +8,7 @@ public class RootCauseAnalyzer
     {
         var incidents = new List<Incident>();
 
+
         //  Rule 1: High CPU
         if (snapshot.Cpu > 80)
         {
@@ -79,6 +80,15 @@ public class RootCauseAnalyzer
                 });
             }
         }
+
+        incidents.Add(new Incident
+        {
+            ServerId = snapshot.ServerId,
+            Timestamp = DateTime.UtcNow,
+            Type = "TEST",
+            Message = "Test incident",
+            RootCause = "Testing"
+        });
 
         return incidents;
     }
