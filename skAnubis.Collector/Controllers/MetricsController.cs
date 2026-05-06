@@ -17,9 +17,12 @@ public class MetricsController : ControllerBase
 
         return Ok(new
         {
+
             queued = true,
             server = data.ServerId,
             timestamp = data.Timestamp
+
+
         });
     }
 }

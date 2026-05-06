@@ -96,8 +96,8 @@ public class MetricCollector
         {
             var totalKb =
                 Convert.ToDouble(obj["TotalVisibleMemorySize"]);
-
             return Math.Round(totalKb / 1024 / 1024, 2);
+
         }
 
         return 0;

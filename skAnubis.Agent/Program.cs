@@ -18,13 +18,20 @@ while (true)
     var metric = new MetricSnapshot
     {
         ServerId = Environment.MachineName,
+
         Timestamp = DateTime.UtcNow,
+
         Cpu = collector.GetCpuUsage(),
+
         Memory = collector.GetMemoryUsage(),
-        Processes = collector.GetTopProcesses(5),
+
         TotalMemoryGb = collector.GetTotalMemoryGb(),
+
         UsedMemoryGb = collector.GetUsedMemoryGb(),
-        FreeMemoryGb = collector.GetAvailableMemoryGb()
+
+        FreeMemoryGb = collector.GetAvailableMemoryGb(),
+
+        Processes = collector.GetTopProcesses(5)
     };
 
     //  NEW PART (dependencies)
@@ -50,7 +57,12 @@ while (true)
 
         if (cfg.Agent.Verbose)
         {
-            Console.WriteLine($"CPU: {metric.Cpu}% | MEM: {metric.Memory}%");
+            Console.WriteLine(
+    $"CPU: {metric.Cpu}% | " +
+    $"MEM: {metric.UsedMemoryGb} / " +
+    $"{metric.TotalMemoryGb} GB " +
+    $"({metric.Memory}%)"
+);
 
             // Processes
             foreach (var p in metric.Processes)

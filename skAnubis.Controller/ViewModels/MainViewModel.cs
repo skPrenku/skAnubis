@@ -2,12 +2,16 @@
 using skAnubis.Controller.Models;
 using skAnubis.Controller.Services;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace skAnubis.Controller.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
     private readonly ApiService _api = new();
+
+    private readonly Dictionary<string, AgentOverviewDto>
+        _agentCache = new();
 
     public ObservableCollection<AgentOverviewDto> Servers { get; } = new();
 
@@ -22,6 +26,13 @@ public partial class MainViewModel : ObservableObject
 
     public MainViewModel()
     {
+        // Prevent API calls inside XAML Designer
+        if (DesignerProperties.GetIsInDesignMode(
+            new System.Windows.DependencyObject()))
+        {
+            return;
+        }
+
         _ = StartLoop();
     }
 
@@ -58,46 +69,117 @@ public partial class MainViewModel : ObservableObject
 
         var dependencies = await _api.GetDependencies();
 
-        Dependencies.Clear();
-
-        foreach (var d in dependencies.Take(100))
-        {
-            Dependencies.Add(d);
-        }
-
         App.Current.Dispatcher.Invoke(() =>
         {
-            Servers.Clear();
+            // DEPENDENCIES
+
+            Dependencies.Clear();
+
+            foreach (var d in dependencies.Take(100))
+            {
+                Dependencies.Add(d);
+            }
+
+            // SERVERS
 
             foreach (var metric in metrics)
             {
+                // PROPER UTC PARSING
+
+                var metricTime =
+                    DateTimeOffset
+                        .Parse(metric.Timestamp)
+                        .UtcDateTime;
+
                 var serverProcesses =
                     processes
                         .Where(x => x.ServerId == metric.ServerId)
                         .Take(5)
                         .ToList();
 
-                var metricTime =
-                     DateTime.SpecifyKind(
-                         DateTime.Parse(metric.Timestamp),
-                         DateTimeKind.Utc
-                     );
+                // CREATE NEW AGENT
 
-                var lastSeen =
-                    DateTime.UtcNow - metricTime;
-
-                Servers.Add(new AgentOverviewDto
+                if (!_agentCache.TryGetValue(
+                    metric.ServerId,
+                    out var existing))
                 {
-                    ServerId = metric.ServerId,
-                    Cpu = metric.Cpu,
-                    Memory = metric.Memory,
-                    Timestamp = metric.Timestamp,
-                    IsOnline = lastSeen.TotalSeconds < 10,
-                    Processes = serverProcesses,
-                    UptimeText = $"{(int)lastSeen.TotalSeconds}s ago"
+                    existing = new AgentOverviewDto
+                    {
+                        ServerId = metric.ServerId,
+                        FirstSeen = metricTime
+                    };
 
-                });
+                    _agentCache[metric.ServerId] = existing;
+
+                    Servers.Add(existing);
+                }
+
+                // UPDATE METRICS
+
+                existing.LastSeen = metricTime;
+
+                existing.Cpu = metric.Cpu;
+
+                existing.Memory = metric.Memory;
+
+                existing.TotalMemoryGb =
+                    metric.TotalMemoryGb;
+
+                existing.UsedMemoryGb =
+                    metric.UsedMemoryGb;
+
+                existing.FreeMemoryGb =
+                    metric.FreeMemoryGb;
+
+                existing.Timestamp =
+                    metric.Timestamp;
+
+                // ONLINE STATUS
+
+                var age =
+                    (
+                        DateTime.UtcNow -
+                        DateTime.SpecifyKind(
+                            existing.LastSeen,
+                            DateTimeKind.Utc
+                        )
+                    ).TotalSeconds;
+
+                existing.IsOnline = age < 30;
+
+                existing.IsStale =
+                        age >= 15 &&
+                        age < 30;
+
+                // STATUS TEXT
+
+                if (!existing.IsOnline)
+                {
+                    existing.UptimeText =
+                        $"OFFLINE • Last seen " +
+                        $"{existing.LastSeen.ToLocalTime():HH:mm:ss}";
+                }
+                else
+                {
+                    var uptime =
+                        DateTime.UtcNow - existing.FirstSeen;
+
+                    existing.UptimeText =
+                        $"Connected • " +
+                        $"{uptime:dd\\.hh\\:mm\\:ss}";
+                }
+
+                // PROCESS LIST
+
+                existing.Processes.Clear();
+
+                foreach (var p in serverProcesses)
+                {
+                    existing.Processes.Add(p);
+                }
             }
+
+            // INCIDENTS
 
             Incidents.Clear();
 

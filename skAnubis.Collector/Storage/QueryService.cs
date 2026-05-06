@@ -175,7 +175,7 @@ LIMIT $limit
         var cmd = conn.CreateCommand();
 
         cmd.CommandText =
-        @"
+    @"
 SELECT m1.Id,
        m1.ServerId,
        m1.Timestamp,
@@ -202,13 +202,19 @@ ORDER BY m1.ServerId
             result.Add(new
             {
                 Id = reader.GetInt64(0),
+
                 ServerId = reader.GetString(1),
+
                 Timestamp = reader.GetString(2),
+
                 Cpu = reader.GetDouble(3),
+
                 Memory = reader.GetDouble(4),
 
                 TotalMemoryGb = reader.GetDouble(5),
+
                 UsedMemoryGb = reader.GetDouble(6),
+
                 FreeMemoryGb = reader.GetDouble(7)
             });
         }

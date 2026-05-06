@@ -70,7 +70,11 @@ public class MetricProcessorService : BackgroundService
         await Task.Run(() =>
         {
             Console.WriteLine(
-                $"[{data.Timestamp}] {data.ServerId} CPU: {data.Cpu}% MEM: {data.Memory}%"
+                $"[{data.Timestamp}] " +
+                $"{data.ServerId} CPU: {data.Cpu}% " +
+                $"MEM: {data.UsedMemoryGb} / " +
+                $"{data.TotalMemoryGb} GB " +
+                $"({data.Memory}%)"
             );
 
             foreach (var p in data.Processes)

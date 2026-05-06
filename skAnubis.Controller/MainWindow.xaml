@@ -15,6 +15,33 @@
         <vm:MainViewModel/>
     </Window.DataContext>
 
+    <Window.Resources>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="#2A2A2A"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#444"/>
+            <Setter Property="RowBackground" Value="#2A2A2A"/>
+            <Setter Property="AlternatingRowBackground" Value="#333"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#0E2F5A"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="BorderBrush" Value="#1E4C8F"/>
+        </Style>
+
+        <Style TargetType="DataGridCell">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+    </Window.Resources>
+
     <Grid>
 
         <Grid.RowDefinitions>
@@ -25,33 +52,33 @@
         <!-- TOP BAR -->
 
         <Border Background="#0E2F5A"
-        Padding="10"
-        Grid.Row="0">
+                Padding="10"
+                Grid.Row="0">
 
             <DockPanel LastChildFill="False">
 
                 <StackPanel Orientation="Horizontal">
 
                     <Image Source="Assets/logo.png"
-                   Width="72"
-                   Height="29"
-                   Margin="0,0,20,0"/>
+                           Width="72"
+                           Height="29"
+                           Margin="0,0,20,0"/>
+
                     <TextBlock
-                Text="skAnubis v1.0"
-                Foreground="White"
-                FontSize="26"
-                FontWeight="Bold"
-                />
+                        Text="skAnubis v1.0"
+                        Foreground="White"
+                        FontSize="26"
+                        FontWeight="Bold"/>
 
                 </StackPanel>
 
                 <TextBlock
-            Text="Collector: http://localhost:5000"
-            Foreground="White"
-            FontSize="14"
-            HorizontalAlignment="Right"
-            VerticalAlignment="Center"
-            Margin="40,0,0,0"/>
+                    Text="Collector: http://localhost:5000"
+                    Foreground="White"
+                    FontSize="14"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Margin="40,0,0,0"/>
 
             </DockPanel>
 
@@ -105,13 +132,14 @@
 
                                                         <Style.Triggers>
 
-                                                            <DataTrigger
-                                                                Binding="{Binding IsOnline}"
-                                                                Value="True">
+                                                            <!-- ONLINE -->
+                                                            <DataTrigger Binding="{Binding IsOnline}" Value="True">
+                                                                <Setter Property="Fill" Value="LimeGreen"/>
+                                                            </DataTrigger>
 
-                                                                <Setter Property="Fill"
-                                                                        Value="LimeGreen"/>
-
+                                                            <!-- STALE -->
+                                                            <DataTrigger Binding="{Binding IsStale}" Value="True">
+                                                                <Setter Property="Fill" Value="Orange"/>
                                                             </DataTrigger>
 
                                                         </Style.Triggers>
@@ -137,22 +165,22 @@
                                             FontSize="16"/>
 
                                         <TextBlock
-    Foreground="White"
-    FontSize="16">
+                                            Foreground="White"
+                                            FontSize="16">
 
-    <Run Text="Memory: "/>
+                                            <Run Text="Memory: "/>
 
-    <Run Text="{Binding UsedMemoryGb}"/>
+                                            <Run Text="{Binding UsedMemoryGb}"/>
 
-    <Run Text=" / "/>
+                                            <Run Text=" / "/>
 
-    <Run Text="{Binding TotalMemoryGb}"/>
+                                            <Run Text="{Binding TotalMemoryGb}"/>
 
-    <Run Text=" GB ("/>
+                                            <Run Text=" GB ("/>
 
-    <Run Text="{Binding Memory, StringFormat={}{0:F1}}"/>
+                                            <Run Text="{Binding Memory, StringFormat={}{0:F1}}"/>
 
-    <Run Text="%)"/>
+                                            <Run Text="%)"/>
 
                                         </TextBlock>
 
@@ -232,43 +260,44 @@
                 </ScrollViewer>
 
             </TabItem>
-            <!-- Dependencies tab-->
+
+            <!-- DEPENDENCIES TAB -->
+
             <TabItem Header="Dependencies">
 
                 <DataGrid
-        ItemsSource="{Binding Dependencies}"
-        AutoGenerateColumns="False"
-        IsReadOnly="True"
-        Background="#2A2A2A"
-        Foreground="White">
+                    ItemsSource="{Binding Dependencies}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True">
 
                     <DataGrid.Columns>
 
                         <DataGridTextColumn
-                Header="Server"
-                Binding="{Binding ServerId}" />
+                            Header="Server"
+                            Binding="{Binding ServerId}" />
 
                         <DataGridTextColumn
-                Header="Type"
-                Binding="{Binding Type}" />
+                            Header="Type"
+                            Binding="{Binding Type}" />
 
                         <DataGridTextColumn
-                Header="Name"
-                Binding="{Binding Name}" />
+                            Header="Name"
+                            Binding="{Binding Name}" />
 
                         <DataGridTextColumn
-                Header="Latency"
-                Binding="{Binding LatencyMs}" />
+                            Header="Latency"
+                            Binding="{Binding LatencyMs}" />
 
                         <DataGridCheckBoxColumn
-                Header="OK"
-                Binding="{Binding Success}" />
+                            Header="OK"
+                            Binding="{Binding Success}" />
 
                     </DataGrid.Columns>
 
                 </DataGrid>
 
             </TabItem>
+
             <!-- INCIDENTS TAB -->
 
             <TabItem Header="Incidents">
@@ -276,10 +305,7 @@
                 <DataGrid
                     ItemsSource="{Binding Incidents}"
                     AutoGenerateColumns="False"
-                    IsReadOnly="True"
-                    Background="#2A2A2A"
-                    Foreground="White"
-                    BorderBrush="#444">
+                    IsReadOnly="True">
 
                     <DataGrid.Columns>
 
